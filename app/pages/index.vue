@@ -1,53 +1,35 @@
 <script setup lang="ts">
-import CarouselBanner, { type SlideItem } from '~/components/blocks/CarouselBanner.vue'
+import CarouselBanner from '~/components/blocks/CarouselBanner.vue'
 import ContentSplitSection from '~/components/blocks/ContentSplitSection.vue'
 import FeatureGrid, { type FeatureItem } from '~/components/blocks/FeatureGrid.vue'
-import { portalesEscolares } from '~/data/portales.datos'
+import { servicioContenido } from '~/services/contenido.servicio'
 
 useSeoMeta({
   title: 'Inicio | Colegio Fray Toribio de Benavente',
   description: 'Conoce el Colegio Fray Toribio de Benavente en Xicohtzinco, Tlaxcala. Secundaria General, vida escolar e información para familias.',
 })
 
-const portalItems: FeatureItem[] = portalesEscolares.map((portal) => ({
-  title: portal.titulo,
-  text: portal.descripcion,
-  image: portal.imagen,
-  imageAlt: portal.imagenAlt,
-  badge: portal.badge,
-  href: portal.url,
-  linkLabel: portal.textoEnlace,
-}))
+const { data: inicioDatos } = await useAsyncData('inicio-contenido', async () => {
+  const [portales, slides] = await Promise.all([
+    servicioContenido.obtenerPortales(),
+    servicioContenido.obtenerSlides(),
+  ])
+  return { portales, slides }
+})
 
-const slidesAvisos: SlideItem[] = [
-  {
-    id: 's1',
-    badge: 'Convocatoria Abierta',
-    title: 'Proceso de Admisiones Ciclo 2026 - 2027',
-    subtitle: 'Acompañamos a tu familia en el registro, documentación y recorrido guiado por las instalaciones de la secundaria.',
-    imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80',
-    ctaText: 'Ver requisitos de admisión',
-    ctaLink: '/admisiones',
-  },
-  {
-    id: 's2',
-    badge: 'Formación Integral',
-    title: 'Talleres Científicos y Expresión Artística',
-    subtitle: 'Fomentamos el pensamiento crítico, la curiosidad científica y el desarrollo humano de cada estudiante.',
-    imageUrl: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80',
-    ctaText: 'Explorar oferta educativa',
-    ctaLink: '/oferta-educativa',
-  },
-  {
-    id: 's3',
-    badge: 'Comunidad Escolar',
-    title: 'Vida estudiantil y actividades cívico-deportivas',
-    subtitle: 'Espacios de convivencia sana, proyectos colaborativos y disciplina formativa en Xicohtzinco, Tlaxcala.',
-    imageUrl: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1600&q=80',
-    ctaText: 'Conocer vida escolar',
-    ctaLink: '/vida-escolar',
-  },
-]
+const portalItems = computed<FeatureItem[]>(() =>
+  (inicioDatos.value?.portales ?? []).map((portal) => ({
+    title: portal.titulo,
+    text: portal.descripcion,
+    image: portal.imagen,
+    imageAlt: portal.imagenAlt,
+    badge: portal.badge,
+    href: portal.url,
+    linkLabel: portal.textoEnlace,
+  })),
+)
+
+const slidesAvisos = computed(() => inicioDatos.value?.slides ?? [])
 
 const schoolFeatures = [
   'Acompañamiento tutorial continuo y orientación psicopedagógica.',

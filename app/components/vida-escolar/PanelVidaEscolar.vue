@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { DATOS_SECCIONES } from '~/data/secciones.datos'
+import type { GaleriaItem } from '~/types/seccion'
 
-const galeria = DATOS_SECCIONES['vida-escolar']?.galeria || []
+const props = defineProps<{
+  galeria: GaleriaItem[]
+}>()
+
 const categoriaSeleccionada = ref('Todos')
 
 const categorias = computed(() => {
-  const cats = new Set(galeria.map(item => item.category))
+  const cats = new Set(props.galeria.map(item => item.category))
   return ['Todos', ...Array.from(cats)]
 })
 
 const fotosFiltradas = computed(() => {
-  if (categoriaSeleccionada.value === 'Todos') return galeria
-  return galeria.filter(item => item.category === categoriaSeleccionada.value)
+  if (categoriaSeleccionada.value === 'Todos') return props.galeria
+  return props.galeria.filter(item => item.category === categoriaSeleccionada.value)
 })
 </script>
 

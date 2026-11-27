@@ -6,24 +6,28 @@ const estadoInicial: DatosFormularioContacto = {
   correo: '',
   telefono: '',
   mensaje: '',
+  sitio_web: '',
 }
 
 export const useFormularioContacto = () => {
   const formulario = reactive<DatosFormularioContacto>({ ...estadoInicial })
   const enviando = ref(false)
   const enviado = ref(false)
+  const mensajeExito = ref<string | null>(null)
   const mensajeError = ref<string | null>(null)
   const erroresCampo = ref<Record<string, string[]>>({})
 
   const enviar = async () => {
     enviando.value = true
     mensajeError.value = null
+    mensajeExito.value = null
     erroresCampo.value = {}
 
     try {
       const respuesta = await servicioContacto.enviarMensaje(formulario)
       if (respuesta.exito) {
         enviado.value = true
+        mensajeExito.value = respuesta.mensaje
       } else {
         mensajeError.value = respuesta.mensaje
         if (respuesta.errores) {
@@ -40,6 +44,7 @@ export const useFormularioContacto = () => {
   const reiniciar = () => {
     Object.assign(formulario, estadoInicial)
     enviado.value = false
+    mensajeExito.value = null
     mensajeError.value = null
     erroresCampo.value = {}
   }
@@ -48,10 +53,10 @@ export const useFormularioContacto = () => {
     formulario,
     enviando,
     enviado,
+    mensajeExito,
     mensajeError,
     erroresCampo,
     enviar,
     reiniciar,
   }
 }
-

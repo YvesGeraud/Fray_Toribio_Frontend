@@ -1,7 +1,7 @@
 <template>
   <UApp>
-    <SiteHeader />
-    <NuxtPage />
-    <SiteFooter />
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
   </UApp>
 </template>

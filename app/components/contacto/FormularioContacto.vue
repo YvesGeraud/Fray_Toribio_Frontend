@@ -3,6 +3,7 @@ const {
   formulario,
   enviando,
   enviado,
+  mensajeExito,
   mensajeError,
   erroresCampo,
   enviar,
@@ -68,6 +69,17 @@ const {
         <span v-if="erroresCampo.mensaje" class="text-xs text-red-500">{{ erroresCampo.mensaje[0] }}</span>
       </label>
 
+      <!-- Campo oculto anti-bots (honeypot): debe permanecer vacío -->
+      <input
+        v-model="formulario.sitio_web"
+        name="sitio_web"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        class="sr-only"
+      >
+
       <div v-if="mensajeError" class="col-span-full text-sm text-red-600">
         {{ mensajeError }}
       </div>
@@ -79,18 +91,16 @@ const {
         :loading="enviando"
         trailing-icon="i-lucide-send"
       >
-        Preparar solicitud
+        Enviar mensaje
       </UButton>
-
-      <small>Prototipo visual: el envío a correo institucional se habilitará al confirmar la dirección oficial.</small>
     </form>
 
     <div v-else class="form-confirmation" role="status">
       <UIcon name="i-lucide-circle-check" class="size-8" />
-      <h3>Solicitud preparada</h3>
-      <p>El formulario todavía no envía correo. La escuela deberá conectar su dirección institucional para recibir las solicitudes.</p>
+      <h3>Mensaje enviado</h3>
+      <p>{{ mensajeExito || 'Gracias, recibimos tu mensaje. Te responderemos lo antes posible.' }}</p>
       <button type="button" class="underlined-link" @click="reiniciar">
-        Volver al formulario
+        Enviar otro mensaje
       </button>
     </div>
   </section>

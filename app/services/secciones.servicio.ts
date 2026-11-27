@@ -1,39 +1,44 @@
-import { DATOS_SECCIONES } from '~/data/secciones.datos'
-import type { PaginaSeccion, RespuestaApiLaravel as _RespuestaApiLaravel } from '~/types/seccion'
+import type { PaginaSeccion, RespuestaApiLaravel } from '~/types/seccion'
+
+interface SeccionNav {
+  slug: string
+  nav: string
+}
 
 export const servicioSecciones = {
   /**
-   * Obtiene la información de una sección por su slug.
-   * Compatible actualmente con datos locales y listo para Laravel REST API.
+   * Obtiene la información de una sección por su slug desde la API de Laravel.
    */
   async obtenerPorSlug(slug: string): Promise<PaginaSeccion | null> {
-    // =========================================================================
-    // TODO: Cuando el backend de Laravel esté listo, descomentar esta sección:
-    // =========================================================================
-    // const config = useRuntimeConfig()
-    // try {
-    //   const respuesta = await $fetch<RespuestaApiLaravel<PaginaSeccion>>(`${config.public.apiBase}/secciones/${slug}`)
-    //   return respuesta.data
-    // } catch (error) {
-    //   console.error(`Error al obtener la sección ${slug} desde Laravel API:`, error)
-    //   return null
-    // }
-
-    // Mock local actual:
-    const seccion = DATOS_SECCIONES[slug]
-    if (!seccion) return null
-
-    return {
-      ...seccion,
-      slug,
+    const config = useRuntimeConfig()
+    try {
+      const respuesta = await $fetch<RespuestaApiLaravel<PaginaSeccion>>(
+        `${config.public.apiBase}/secciones/${encodeURIComponent(slug)}`,
+      )
+      return respuesta.data
+    } catch (error: unknown) {
+      const status = (error as { statusCode?: number; response?: { status?: number } })?.statusCode
+        ?? (error as { response?: { status?: number } })?.response?.status
+      if (status !== 404) {
+        console.error(`Error al obtener la sección ${slug} desde Laravel API:`, error)
+      }
+      return null
     }
   },
 
   /**
-   * Lista todos los slugs disponibles
+   * Lista todos los slugs disponibles en el orden configurado.
    */
   async obtenerTodosLosSlugs(): Promise<string[]> {
-    return Object.keys(DATOS_SECCIONES)
+    const config = useRuntimeConfig()
+    try {
+      const respuesta = await $fetch<RespuestaApiLaravel<SeccionNav[]>>(
+        `${config.public.apiBase}/secciones`,
+      )
+      return respuesta.data.map(s => s.slug)
+    } catch (error) {
+      console.error('Error al listar secciones desde Laravel API:', error)
+      return []
+    }
   },
 }
-

@@ -13,7 +13,10 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api',
+      // Base de la API versionada (público y admin)
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api/v1',
+      // Origen del backend sin /api/v1 (para /sanctum/csrf-cookie del panel admin)
+      apiOrigin: process.env.NUXT_PUBLIC_API_ORIGIN || 'http://localhost:8000',
     },
   },
   app: {
@@ -43,6 +46,16 @@ export default defineNuxtConfig({
       },
     ],
     routeRules: {
+      // Páginas públicas: ISR / SWR (caché de 60 s con revalidación en segundo plano)
+      '/': { swr: 60 },
+      '/portales': { swr: 60 },
+      '/el-colegio': { swr: 60 },
+      '/oferta-educativa': { swr: 60 },
+      '/vida-escolar': { swr: 60 },
+      '/admisiones': { swr: 60 },
+      '/contacto': { swr: 60 },
+      // Panel administrativo: SPA pura para cookies Sanctum sin reenvío SSR
+      '/admin/**': { ssr: false },
       '/**': {
         headers: {
           'X-Content-Type-Options': 'nosniff',

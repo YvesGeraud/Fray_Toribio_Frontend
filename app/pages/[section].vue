@@ -25,7 +25,7 @@ useSeoMeta({
 
     <FormularioContacto v-if="slug === 'contacto'" />
 
-    <PanelVidaEscolar v-if="slug === 'vida-escolar'" />
+    <PanelVidaEscolar v-if="slug === 'vida-escolar'" :galeria="seccion.galeria ?? []" />
 
     <PanelUbicacion v-if="slug === 'contacto'" />
   </main>

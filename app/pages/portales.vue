@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { portalesEscolares } from '~/data/portales.datos'
+import { servicioContenido } from '~/services/contenido.servicio'
 import Accordion, { type AccordionItem } from '~/components/ui/Accordion.vue'
 import Button from '~/components/ui/Button.vue'
 import Badge from '~/components/ui/Badge.vue'
@@ -8,6 +8,9 @@ useSeoMeta({
   title: 'Portales y Plataformas Escolares | Colegio Fray Toribio de Benavente',
   description: 'Accesos directos al sistema de control escolar ServoEscolar, la plataforma de enseñanza Suite AMCO y la tienda oficial de libros y licencias.',
 })
+
+const { data: portalesData } = await useAsyncData('portales', () => servicioContenido.obtenerPortales())
+const portalesEscolares = computed(() => portalesData.value ?? [])
 
 const faqItems: AccordionItem[] = [
   {
